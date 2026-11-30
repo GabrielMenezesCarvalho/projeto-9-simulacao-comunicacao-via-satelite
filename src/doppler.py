@@ -103,10 +103,13 @@ def gerar_figuras(destino):
     ax.spines[["top"]].set_visible(False)
     ax_elev.spines[["top"]].set_visible(False)
 
-    linhas = ax.get_lines() + ax_elev.get_lines()
+    linhas = [
+        linha for linha in ax.get_lines() + ax_elev.get_lines()
+        if not linha.get_label().startswith("_")
+    ]
     ax.legend(
         linhas, [linha.get_label() for linha in linhas],
-        loc="lower center", frameon=False, ncol=3,
+        loc="upper right", frameon=False,
     )
     fig.savefig(destino / "doppler_vs_tempo.png", dpi=180, facecolor="white")
     plt.close(fig)

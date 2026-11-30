@@ -19,12 +19,7 @@ from .config import (
     SUBIDA,
 )
 from .orbita import distancia
-
-try:
-    from .propagacao import perda_espaco_livre
-except ModuleNotFoundError:
-    # propagacao.py ainda está na raiz do repositório, fora de src/
-    from propagacao import perda_espaco_livre
+from .propagacao import perda_espaco_livre
 
 
 def potencia_recebida(pt_w, gt, gr, perda, outras):

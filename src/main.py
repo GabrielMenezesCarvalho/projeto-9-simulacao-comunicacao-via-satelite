@@ -135,16 +135,16 @@ def imprimir_respostas(elev_graus):
     )
 
 
-def gerar_todas_figuras(destino=PASTA_FIGURAS):
+def gerar_todas_figuras(destino=PASTA_FIGURAS, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
     for modulo in (orbita, propagacao, enlace, doppler):
-        modulo.gerar_figuras(destino)
+        modulo.gerar_figuras(destino, elev_graus)
     return sorted(Path(destino).glob("*.png"))
 
 
 def main(argumentos=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--elevacao", type=float, default=ELEVACAO_REFERENCIA_GRAUS,
-                        help="elevação das estações em graus (10 a 90)")
+                        help="elevação de referência da tabela e dos gráficos (maior que 0 e até 90°)")
     parser.add_argument("--sem-figuras", action="store_true", help="não gera os PNG")
     args = parser.parse_args(argumentos)
     if not 0 < args.elevacao <= 90:
@@ -156,7 +156,7 @@ def main(argumentos=None):
     print(f"\nTabela salva em {salvar_csv(linhas, args.elevacao).relative_to(RAIZ)}")
 
     if not args.sem_figuras:
-        figuras = gerar_todas_figuras()
+        figuras = gerar_todas_figuras(elev_graus=args.elevacao)
         print(f"{len(figuras)} figuras salvas em {PASTA_FIGURAS.relative_to(RAIZ)}:")
         for figura in figuras:
             print(f"  {figura.name}")

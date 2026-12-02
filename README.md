@@ -124,7 +124,7 @@ Na raiz do repositório:
 ```bash
 pip install -r requirements.txt
 python -m src.main                 # tabela LEO × GEO, respostas, CSV e todas as figuras
-python -m src.main --elevacao 60   # mesma análise com outra elevação
+python -m src.main --elevacao 60   # tabela e gráficos com referência de 60°
 ```
 
 Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `src.enlace` ou `src.doppler`), gerando apenas as próprias figuras.

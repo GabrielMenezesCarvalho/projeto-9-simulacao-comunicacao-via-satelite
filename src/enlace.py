@@ -131,14 +131,16 @@ def imprimir_resumo(elev_graus=ELEVACAO_REFERENCIA_GRAUS):
         print(f"  {orbita}: SNR total a 90° - a 10°: {alto - baixo:.2f} dB")
 
 
-def gerar_figuras(destino):
+def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
     """Salva SNR, potência recebida e capacidade × elevação em arquivos PNG."""
     import matplotlib.pyplot as plt
 
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
 
-    elevacoes = np.linspace(ELEVACAO_MIN_GRAUS, ELEVACAO_MAX_GRAUS, 321)
+    elevacao_min = min(ELEVACAO_MIN_GRAUS, elev_graus)
+    elevacoes = np.linspace(elevacao_min, ELEVACAO_MAX_GRAUS, 321)
+    elevacoes = np.union1d(elevacoes, elev_graus)
     resultados = {o: orcamento(h, elevacoes) for o, h in ALTITUDES_M.items()}
     cores = {"LEO": "#0068a0", "GEO": "#a04419"}
 
@@ -176,12 +178,15 @@ def gerar_figuras(destino):
         ax.set_title(titulo, loc="left", pad=12, fontweight="bold")
         ax.set_xlabel("Elevação acima do horizonte (°)")
         ax.set_ylabel(rotulo_y)
-        ax.set_xlim(ELEVACAO_MIN_GRAUS, ELEVACAO_MAX_GRAUS)
+        ax.set_xlim(elevacao_min, ELEVACAO_MAX_GRAUS)
         ax.set_xticks(range(ELEVACAO_MIN_GRAUS, ELEVACAO_MAX_GRAUS + 1, 10))
         ax.grid(axis="y", color="#d8dee6")
         ax.set_axisbelow(True)
         ax.spines[["top", "right"]].set_visible(False)
-        ax.axvline(ELEVACAO_REFERENCIA_GRAUS, color="#6b7280", linewidth=1, linestyle=":")
+        ax.axvline(
+            elev_graus, color="#6b7280", linewidth=1, linestyle=":",
+            label=f"Referência: {elev_graus:g}°",
+        )
 
         for orbita, r in resultados.items():
             for sufixo, chave, traco in curvas:
@@ -190,14 +195,13 @@ def gerar_figuras(destino):
                     elevacoes, valores, traco, color=cores[orbita], linewidth=2.3,
                     label=orbita + sufixo,
                 )
-                valor_ref = np.interp(ELEVACAO_REFERENCIA_GRAUS, elevacoes, valores)
-                ax.scatter(
-                    ELEVACAO_REFERENCIA_GRAUS, valor_ref, color=cores[orbita], s=22, zorder=3
-                )
+                valor_ref = np.interp(elev_graus, elevacoes, valores)
+                ax.scatter(elev_graus, valor_ref, color=cores[orbita], s=22, zorder=3)
 
         if divisor != 1:  # capacidade: escala a partir de zero
             ax.set_ylim(bottom=0)
-        ax.legend(loc="center right", frameon=False, ncol=2, handlelength=3)
+        ax.legend(loc="center right", facecolor="white", edgecolor="none",
+                  framealpha=0.95, ncol=2, handlelength=3)
         fig.savefig(destino / arquivo, dpi=180, facecolor="white")
         plt.close(fig)
 

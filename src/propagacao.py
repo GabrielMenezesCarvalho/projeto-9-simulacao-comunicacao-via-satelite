@@ -30,7 +30,7 @@ def grafico_perda_frequencia(elev_graus=ELEVACAO_REFERENCIA_GRAUS, pasta="figura
     f = np.linspace(1e9, 30e9, 300)
 
     fig, ax = novo_grafico(
-        f"Perda de espaço livre em função da frequência (elevação {elev_graus}°)",
+        f"Perda de espaço livre em função da frequência (elevação {elev_graus:g}°)",
         "Frequência (GHz)",
         "Perda de espaço livre (dB)",
     )
@@ -54,9 +54,9 @@ def grafico_perda_frequencia(elev_graus=ELEVACAO_REFERENCIA_GRAUS, pasta="figura
     return salvar(fig, pasta, "perda_frequencia.png")
 
 
-def gerar_figuras(destino):
+def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
     """Salva o gráfico de perda × frequência na elevação de referência."""
-    grafico_perda_frequencia(pasta=destino)
+    grafico_perda_frequencia(elev_graus, pasta=destino)
 
 
 if __name__ == "__main__":

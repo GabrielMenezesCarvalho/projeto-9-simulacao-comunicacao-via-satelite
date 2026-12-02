@@ -12,6 +12,7 @@ from .config import (
     ALTITUDES_M,
     DESCIDA,
     ELEVACAO_MIN_GRAUS,
+    ELEVACAO_REFERENCIA_GRAUS,
     MU_TERRA_M3_S2,
     RAIO_TERRA_M,
     SUBIDA,
@@ -66,13 +67,14 @@ def passagem(h, f, elev_min_graus=ELEVACAO_MIN_GRAUS, n_pontos=2001):
     return tempo, elevacao, distancia, desvio
 
 
-def gerar_figuras(destino):
-    """Salva o gráfico de Doppler × tempo (subida e descida) com a elevação."""
+def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
+    """Salva o gráfico de Doppler × tempo, marcando a elevação escolhida."""
     import matplotlib.pyplot as plt
 
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
     h = ALTITUDES_M["LEO"]
+    elevacao_min = min(ELEVACAO_MIN_GRAUS, elev_graus)
 
     fig, ax = plt.subplots(figsize=(8.2, 4.5), layout="constrained")
     ax_elev = ax.twinx()
@@ -81,7 +83,7 @@ def gerar_figuras(destino):
         ("Subida (14 GHz)", SUBIDA, "#0068a0"),
         ("Descida (12 GHz)", DESCIDA, "#2e7d32"),
     ):
-        tempo, elevacao, _, desvio = passagem(h, parametros.frequencia_hz)
+        tempo, elevacao, _, desvio = passagem(h, parametros.frequencia_hz, elevacao_min)
         ax.plot(tempo / 60, desvio / 1_000, color=cor, linewidth=2.3, label=rotulo)
 
     ax_elev.plot(
@@ -90,6 +92,13 @@ def gerar_figuras(destino):
     )
 
     ax.axhline(0, color="#111827", linewidth=0.8)
+    instante_ref = meia_passagem(h, elev_graus) / 60
+    ax.axvline(
+        -instante_ref, color="#6b7280", linewidth=1, linestyle="--",
+        label=f"Referência: {elev_graus:g}°",
+    )
+    if instante_ref > 0:
+        ax.axvline(instante_ref, color="#6b7280", linewidth=1, linestyle="--")
     ax.set_title(
         "Desvio Doppler durante uma passagem LEO (550 km)",
         loc="left", pad=12, fontweight="bold",

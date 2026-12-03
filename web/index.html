@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enlace via satélite · LEO × GEO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,660&family=Outfit:wght@380;500;640&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <p class="sobretitulo">Projeto 9 · PCOM</p>
+      <h1>Enlace via satélite</h1>
+    </div>
+    <nav class="abas" aria-label="Telas">
+      <button type="button" data-acao="tela" data-tela="modo" id="aba-modo">Visualizar</button>
+      <button type="button" data-acao="tela" data-tela="comparar" id="aba-comparar">Comparar</button>
+    </nav>
+  </header>
+  <main id="tela"></main>
+  <div id="luz" class="luz" hidden>
+    <button type="button" class="luz-fechar" data-acao="fechar">Fechar</button>
+    <figure>
+      <img id="luz-img" alt="">
+      <figcaption id="luz-legenda"></figcaption>
+    </figure>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

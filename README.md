@@ -135,6 +135,16 @@ python -m src.main --elevacao 60   # mesma análise a 60°
 
 Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `src.enlace` ou `src.doppler`), gerando apenas as próprias figuras.
 
+### Site de visualização
+
+Na raiz do repositório, com as figuras já geradas:
+
+```bash
+python web/servir.py
+```
+
+O terminal mostra o link de acesso, `http://127.0.0.1:8765/web/index.html`. A tela **Visualizar** mostra os resultados e as figuras de 30°, 45° e 60°. A tela **Comparar** coloca as três elevações lado a lado. Encerre o servidor com Ctrl+C.
+
 ## 7. Estrutura do repositório
 
 | Arquivo | Conteúdo |
@@ -147,6 +157,7 @@ Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `sr
 | `src/testes_doppler.py` | Testes do módulo Doppler |
 | `src/main.py` | Integração, tabela LEO × GEO e geração das figuras |
 | `src/graficos.py` | Padrão visual das figuras |
+| `web/` | Site para visualizar e comparar as elevações de 30°, 45° e 60° |
 | `figuras/` | Figuras por elevação (`30graus/`, `45graus/`, `60graus/`) |
 | `resultados/` | Tabela LEO × GEO em CSV |
 | `artigo/` | Artigo científico |

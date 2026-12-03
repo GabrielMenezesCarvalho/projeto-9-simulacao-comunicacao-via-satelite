@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Instrument+Sans:wght@420;520;640&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <div class="app">
@@ -30,18 +30,23 @@
           <span class="selo" aria-hidden="true">30°</span>
           <span class="item-txt"><strong>30°</strong><span>Referência do experimento</span></span>
         </button>
-        <button type="button" class="item-modo" data-acao="elev" data-elev="45" id="item-45">
-          <span class="selo" aria-hidden="true">45°</span>
-          <span class="item-txt"><strong>45°</strong><span>Meio do caminho até o zênite</span></span>
-        </button>
         <button type="button" class="item-modo" data-acao="elev" data-elev="60" id="item-60">
           <span class="selo" aria-hidden="true">60°</span>
           <span class="item-txt"><strong>60°</strong><span>Satélite alto no céu</span></span>
         </button>
+        <button type="button" class="item-modo" data-acao="elev" data-elev="90" id="item-90">
+          <span class="selo" aria-hidden="true">90°</span>
+          <span class="item-txt"><strong>90°</strong><span>Satélite no zênite</span></span>
+        </button>
         <p class="menu-rotulo">Visão geral</p>
         <button type="button" class="item-modo" data-acao="tela" data-tela="comparar" id="aba-comparar">
           <span class="selo selo-comparar" aria-hidden="true">×</span>
-          <span class="item-txt"><strong>Comparar</strong><span>30°, 45° e 60° lado a lado</span></span>
+          <span class="item-txt"><strong>Comparar</strong><span>30°, 60° e 90° lado a lado</span></span>
+        </button>
+        <p class="menu-rotulo">Explorar</p>
+        <button type="button" class="item-modo" data-acao="tela" data-tela="controle" id="aba-controle">
+          <span class="selo selo-faixa" aria-hidden="true">10–90</span>
+          <span class="item-txt"><strong>Elevação</strong><span>Qualquer ângulo de 10° a 90°</span></span>
         </button>
       </nav>
       <div class="menu-legenda">
@@ -58,6 +63,6 @@
       <figcaption id="luz-legenda"></figcaption>
     </figure>
   </div>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

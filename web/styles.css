@@ -104,6 +104,7 @@ button { font: inherit; color: inherit; }
 }
 
 .selo-comparar { font-size: 1.15rem; }
+.selo-faixa { width: auto; min-width: 42px; padding: 0 7px; font-size: 0.68rem; }
 
 .item-txt { display: flex; flex-direction: column; min-width: 0; }
 .item-txt strong { font-size: 0.92rem; font-weight: 640; letter-spacing: -0.02em; }
@@ -249,6 +250,29 @@ main { max-width: 1080px; padding: 28px 32px 64px; }
   color: var(--mudo);
 }
 
+.controle {
+  margin: 0 0 22px;
+  padding: 22px 24px 18px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+.controle-topo { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.controle h2 { margin: 2px 0 8px; font-size: 1.45rem; }
+.controle-topo > div > p:last-child { margin: 0; max-width: 62ch; color: var(--mudo); }
+.controle-valor { margin: 0; line-height: 0.9; }
+.controle-valor strong {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 3.4rem;
+  font-weight: 560;
+  letter-spacing: -0.04em;
+}
+.controle-valor span { margin-left: 2px; color: var(--mudo); font-size: 1.2rem; }
+.trilho { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin: 18px 0 8px; color: var(--mudo); font-size: 0.82rem; font-weight: 640; }
+.trilho input { width: 100%; accent-color: var(--leo); cursor: pointer; }
+.controle .metricas { margin: 12px 0 0; }
+
 .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
 .figura {
@@ -358,10 +382,12 @@ button:focus-visible { outline: 2px solid var(--leo); outline-offset: 2px; }
   .menu-modos, .menu-linha { display: contents; }
   .menu-rotulo, .menu-legenda, .logo, .item-txt span { display: none; }
   .marca { padding-bottom: 10px; }
-  nav.menu-modos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  nav.menu-modos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .item-modo { justify-content: center; padding: 6px; }
   main { padding: 18px 16px 48px; }
   .modos, .metricas, .galeria, .destaques, .leitura-grade { grid-template-columns: 1fr; }
+  .controle-topo { display: block; }
+  .controle-valor { margin-top: 12px; }
   .galeria .figura:last-child { grid-column: auto; }
   .galeria .figura:last-child img, .figura img { height: 210px; }
   h1 { font-size: 1.55rem; }

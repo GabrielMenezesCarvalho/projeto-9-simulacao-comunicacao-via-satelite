@@ -91,7 +91,6 @@ Python 3 com NumPy, para os cálculos vetorizados, e Matplotlib, para as figuras
 |---|---|---|---|---|
 | 10° | 12,11 ms | 270,73 ms | 27,35 dB | 0,36 dB |
 | 30° | 6,62 ms | 257,57 ms | 32,59 dB | 0,80 dB |
-| 45° | 5,00 ms | 249,58 ms | 35,04 dB | 1,07 dB |
 | 60° | 4,18 ms | 243,63 ms | 36,59 dB | 1,28 dB |
 | 90° | 3,67 ms | 238,74 ms | 37,72 dB | 1,46 dB |
 
@@ -101,7 +100,7 @@ No LEO, a distância varia muito com a elevação (de 550 a 1.815 km), e por iss
 
 | | |
 |---|---|
-As figuras abaixo são as de 30°. As de 45° e 60° ficam em `figuras/45graus/` e `figuras/60graus/`, com os mesmos nomes. Cada execução grava na pasta da elevação escolhida e não apaga as outras.
+As figuras abaixo são as de 30°. As de 60° e 90° ficam em `figuras/60graus/` e `figuras/90graus/`, com os mesmos nomes. Cada execução grava na pasta da elevação escolhida e não apaga as outras.
 
 | | |
 |---|---|
@@ -129,8 +128,8 @@ Na raiz do repositório:
 ```bash
 pip install -r requirements.txt
 python -m src.main                 # tabela LEO × GEO a 30°, respostas, CSV e figuras
-python -m src.main --elevacao 45   # mesma análise a 45°
 python -m src.main --elevacao 60   # mesma análise a 60°
+python -m src.main --elevacao 90   # mesma análise a 90°
 ```
 
 Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `src.enlace` ou `src.doppler`), gerando apenas as próprias figuras.
@@ -143,7 +142,7 @@ Na raiz do repositório, com as figuras já geradas:
 python web/servir.py
 ```
 
-O terminal mostra o link de acesso, `http://127.0.0.1:8765/web/index.html`. A tela **Visualizar** mostra os resultados e as figuras de 30°, 45° e 60°. A tela **Comparar** coloca as três elevações lado a lado. Encerre o servidor com Ctrl+C.
+O terminal mostra o link de acesso, `http://127.0.0.1:8765/web/index.html`. Os modos 30°, 60° e 90° mostram os resultados e as figuras daquela elevação. **Comparar** coloca as três lado a lado. **Elevação** calcula qualquer ângulo de 10° a 90°. Encerre o servidor com Ctrl+C.
 
 ## 7. Estrutura do repositório
 
@@ -157,7 +156,7 @@ O terminal mostra o link de acesso, `http://127.0.0.1:8765/web/index.html`. A te
 | `src/testes_doppler.py` | Testes do módulo Doppler |
 | `src/main.py` | Integração, tabela LEO × GEO e geração das figuras |
 | `src/graficos.py` | Padrão visual das figuras |
-| `web/` | Site para visualizar e comparar as elevações de 30°, 45° e 60° |
-| `figuras/` | Figuras por elevação (`30graus/`, `45graus/`, `60graus/`) |
+| `web/` | Site para ver 30°, 60° e 90°, comparar os três e variar a elevação de 10° a 90° |
+| `figuras/` | Figuras por elevação (`30graus/`, `60graus/`, `90graus/`) |
 | `resultados/` | Tabela LEO × GEO em CSV |
 | `artigo/` | Artigo científico |

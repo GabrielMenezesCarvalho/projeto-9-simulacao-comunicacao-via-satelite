@@ -2,8 +2,8 @@
 
 Uso, na raiz do repositório:
     python -m src.main                 # elevação de referência (30°)
-    python -m src.main --elevacao 45
     python -m src.main --elevacao 60
+    python -m src.main --elevacao 90
     python -m src.main --sem-figuras
 """
 

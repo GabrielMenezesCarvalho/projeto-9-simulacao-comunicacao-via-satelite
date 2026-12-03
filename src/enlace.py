@@ -207,7 +207,7 @@ def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
 
 
 if __name__ == "__main__":
-    for elevacao in (10, 30, 45, 60, 90):
+    for elevacao in (10, 30, 60, 90):
         imprimir_tabela(elevacao)
     imprimir_resumo()
     gerar_figuras(Path(__file__).resolve().parents[1] / "figuras")

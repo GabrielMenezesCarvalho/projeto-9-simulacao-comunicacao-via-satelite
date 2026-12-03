@@ -14,7 +14,7 @@ from .config import (
     SUBIDA,
     VELOCIDADE_LUZ_M_S,
 )
-from .graficos import CORES, COR_REFERENCIA, novo_grafico, salvar
+from .graficos import CORES, COR_REFERENCIA, novo_grafico, pasta_da_elevacao, salvar
 from .orbita import distancia
 
 
@@ -51,7 +51,7 @@ def grafico_perda_frequencia(elev_graus=ELEVACAO_REFERENCIA_GRAUS, pasta="figura
             rotation=90, fontsize=8, color=COR_REFERENCIA,
         )
     ax.legend(loc="lower right", frameon=False)
-    return salvar(fig, pasta, "perda_frequencia.png")
+    return salvar(fig, pasta_da_elevacao(pasta, elev_graus), "perda_frequencia.png")
 
 
 def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):

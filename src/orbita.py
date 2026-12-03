@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import ArrayLike
 
+from .graficos import pasta_da_elevacao
 from .config import (
     ALTITUDES_M,
     ELEVACAO_MAX_GRAUS,
@@ -40,8 +41,7 @@ def gerar_figuras(
     """Salva os gráficos de distância e atraso por trecho em arquivos PNG."""
     import matplotlib.pyplot as plt
 
-    destino = Path(destino)
-    destino.mkdir(parents=True, exist_ok=True)
+    destino = pasta_da_elevacao(destino, elev_graus)
 
     elevacao_min = min(ELEVACAO_MIN_GRAUS, elev_graus)
     elevacoes = np.linspace(elevacao_min, ELEVACAO_MAX_GRAUS, 321)

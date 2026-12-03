@@ -25,6 +25,13 @@ def novo_grafico(titulo, rotulo_x, rotulo_y):
     return fig, ax
 
 
+def pasta_da_elevacao(destino, elev_graus):
+    """Pasta das figuras de uma elevação, para não sobrescrever as outras."""
+    pasta = Path(destino) / f"{float(elev_graus):g}graus"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta
+
+
 def salvar(fig, destino, arquivo):
     """Salva a figura em PNG dentro de destino e fecha a figura."""
     import matplotlib.pyplot as plt

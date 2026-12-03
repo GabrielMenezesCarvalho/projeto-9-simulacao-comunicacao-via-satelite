@@ -91,6 +91,7 @@ Python 3 com NumPy, para os cálculos vetorizados, e Matplotlib, para as figuras
 |---|---|---|---|---|
 | 10° | 12,11 ms | 270,73 ms | 27,35 dB | 0,36 dB |
 | 30° | 6,62 ms | 257,57 ms | 32,59 dB | 0,80 dB |
+| 45° | 5,00 ms | 249,58 ms | 35,04 dB | 1,07 dB |
 | 60° | 4,18 ms | 243,63 ms | 36,59 dB | 1,28 dB |
 | 90° | 3,67 ms | 238,74 ms | 37,72 dB | 1,46 dB |
 
@@ -100,10 +101,14 @@ No LEO, a distância varia muito com a elevação (de 550 a 1.815 km), e por iss
 
 | | |
 |---|---|
-| ![Distância × elevação](figuras/distancia_vs_elevacao.png) | ![Atraso × elevação](figuras/atraso_vs_elevacao.png) |
-| ![Perda × frequência](figuras/perda_frequencia.png) | ![Potência recebida × elevação](figuras/potencia_vs_elevacao.png) |
-| ![SNR × elevação](figuras/snr_vs_elevacao.png) | ![Capacidade × elevação](figuras/capacidade_vs_elevacao.png) |
-| ![Doppler × tempo](figuras/doppler_vs_tempo.png) | |
+As figuras abaixo são as de 30°. As de 45° e 60° ficam em `figuras/45graus/` e `figuras/60graus/`, com os mesmos nomes. Cada execução grava na pasta da elevação escolhida e não apaga as outras.
+
+| | |
+|---|---|
+| ![Distância × elevação](figuras/30graus/distancia_vs_elevacao.png) | ![Atraso × elevação](figuras/30graus/atraso_vs_elevacao.png) |
+| ![Perda × frequência](figuras/30graus/perda_frequencia.png) | ![Potência recebida × elevação](figuras/30graus/potencia_vs_elevacao.png) |
+| ![SNR × elevação](figuras/30graus/snr_vs_elevacao.png) | ![Capacidade × elevação](figuras/30graus/capacidade_vs_elevacao.png) |
+| ![Doppler × tempo](figuras/30graus/doppler_vs_tempo.png) | |
 
 ## 5. Respostas e conclusões
 
@@ -123,8 +128,9 @@ Na raiz do repositório:
 
 ```bash
 pip install -r requirements.txt
-python -m src.main                 # tabela LEO × GEO, respostas, CSV e todas as figuras
-python -m src.main --elevacao 60   # tabela e gráficos com referência de 60°
+python -m src.main                 # tabela LEO × GEO a 30°, respostas, CSV e figuras
+python -m src.main --elevacao 45   # mesma análise a 45°
+python -m src.main --elevacao 60   # mesma análise a 60°
 ```
 
 Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `src.enlace` ou `src.doppler`), gerando apenas as próprias figuras.
@@ -141,6 +147,6 @@ Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `sr
 | `src/testes_doppler.py` | Testes do módulo Doppler |
 | `src/main.py` | Integração, tabela LEO × GEO e geração das figuras |
 | `src/graficos.py` | Padrão visual das figuras |
-| `figuras/` | Figuras usadas no artigo |
+| `figuras/` | Figuras por elevação (`30graus/`, `45graus/`, `60graus/`) |
 | `resultados/` | Tabela LEO × GEO em CSV |
 | `artigo/` | Artigo científico |

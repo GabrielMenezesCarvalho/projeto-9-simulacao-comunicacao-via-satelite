@@ -18,6 +18,7 @@ from .config import (
     ELEVACAO_REFERENCIA_GRAUS,
     SUBIDA,
 )
+from .graficos import pasta_da_elevacao
 from .orbita import distancia
 from .propagacao import perda_espaco_livre
 
@@ -135,8 +136,7 @@ def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
     """Salva SNR, potência recebida e capacidade × elevação em arquivos PNG."""
     import matplotlib.pyplot as plt
 
-    destino = Path(destino)
-    destino.mkdir(parents=True, exist_ok=True)
+    destino = pasta_da_elevacao(destino, elev_graus)
 
     elevacao_min = min(ELEVACAO_MIN_GRAUS, elev_graus)
     elevacoes = np.linspace(elevacao_min, ELEVACAO_MAX_GRAUS, 321)
@@ -207,7 +207,7 @@ def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
 
 
 if __name__ == "__main__":
-    for elevacao in (10, 30, 60, 90):
+    for elevacao in (10, 30, 45, 60, 90):
         imprimir_tabela(elevacao)
     imprimir_resumo()
     gerar_figuras(Path(__file__).resolve().parents[1] / "figuras")

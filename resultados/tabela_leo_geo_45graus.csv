@@ -1,0 +1,16 @@
+﻿Grandeza;Unidade;LEO;GEO
+Distância estação–satélite;km;749;37.411
+Atraso por trecho;ms;2,50;124,79
+Atraso estação → satélite → estação;ms;5,00;249,58
+Atraso de ida e volta (RTT);ms;10,00;499,15
+Perda de espaço livre na subida;dB;172,86;206,83
+Perda de espaço livre na descida;dB;171,52;205,49
+Potência recebida na subida;dBW;-82,87;-116,84
+Potência recebida na descida;dBW;-95,51;-129,48
+SNR na subida;dB;43,17;9,21
+SNR na descida;dB;35,76;1,79
+SNR total;dB;35,04;1,07
+Capacidade de Shannon total;Mbit/s;419,0;42,8
+Desvio Doppler máximo na subida;kHz;321,3;0,0
+Desvio Doppler máximo na descida;kHz;275,4;0,0
+Duração da passagem (elev. ≥ 10°);min;7,9;contínua

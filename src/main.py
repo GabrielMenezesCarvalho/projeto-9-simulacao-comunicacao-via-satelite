@@ -2,6 +2,7 @@
 
 Uso, na raiz do repositório:
     python -m src.main                 # elevação de referência (30°)
+    python -m src.main --elevacao 45
     python -m src.main --elevacao 60
     python -m src.main --sem-figuras
 """
@@ -80,7 +81,7 @@ def _formatar(valor, casas):
 
 
 def imprimir_tabela(linhas, elev_graus):
-    print(f"\nComparação LEO × GEO (elevação de {elev_graus}° nas duas estações)")
+    print(f"\nComparação LEO × GEO (elevação de {elev_graus:g}° nas duas estações)")
     print(f"{'Grandeza':<44}{'Unidade':>8}" + "".join(f"{o:>12}" for o in ALTITUDES_M))
     print("-" * (52 + 12 * len(ALTITUDES_M)))
     for texto, unidade, casas, *valores in linhas:
@@ -138,7 +139,8 @@ def imprimir_respostas(elev_graus):
 def gerar_todas_figuras(destino=PASTA_FIGURAS, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
     for modulo in (orbita, propagacao, enlace, doppler):
         modulo.gerar_figuras(destino, elev_graus)
-    return sorted(Path(destino).glob("*.png"))
+    pasta = Path(destino) / f"{float(elev_graus):g}graus"
+    return sorted(pasta.glob("*.png"))
 
 
 def main(argumentos=None):
@@ -157,7 +159,7 @@ def main(argumentos=None):
 
     if not args.sem_figuras:
         figuras = gerar_todas_figuras(elev_graus=args.elevacao)
-        print(f"{len(figuras)} figuras salvas em {PASTA_FIGURAS.relative_to(RAIZ)}:")
+        print(f"{len(figuras)} figuras salvas em {figuras[0].parent.relative_to(RAIZ)}:")
         for figura in figuras:
             print(f"  {figura.name}")
 

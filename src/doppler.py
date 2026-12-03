@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .graficos import pasta_da_elevacao
 from .config import (
     ALTITUDES_M,
     DESCIDA,
@@ -71,8 +72,7 @@ def gerar_figuras(destino, elev_graus=ELEVACAO_REFERENCIA_GRAUS):
     """Salva o gráfico de Doppler × tempo, marcando a elevação escolhida."""
     import matplotlib.pyplot as plt
 
-    destino = Path(destino)
-    destino.mkdir(parents=True, exist_ok=True)
+    destino = pasta_da_elevacao(destino, elev_graus)
     h = ALTITUDES_M["LEO"]
     elevacao_min = min(ELEVACAO_MIN_GRAUS, elev_graus)
 

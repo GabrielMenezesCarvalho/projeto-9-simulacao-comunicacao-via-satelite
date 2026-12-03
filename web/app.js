@@ -8,8 +8,10 @@ const MODOS = {
     perdaDesc: [173.97, 205.77],
     snr: [32.59, 0.8],
     capacidade: [389.8, 41.0],
-    leitura:
-      "A 30° o satélite já está bem acima do horizonte, mas ainda longe do zênite. É a elevação usada como referência no projeto. O LEO está a 993 km: uma mensagem vai e volta em 13 ms. O GEO, a 38.609 km, leva 515 ms no mesmo percurso, cerca de 39 vezes mais. Com os mesmos equipamentos, o SNR total é 32,6 dB no LEO e apenas 0,8 dB no GEO.",
+    contexto:
+      "A 30° o satélite já está bem acima do horizonte, mas ainda longe do zênite. É a elevação usada como referência no projeto.",
+    leo: "Está a 993 km: uma mensagem vai e volta em 13 ms. Com os mesmos equipamentos, o SNR total fica em 32,6 dB.",
+    geo: "A 38.609 km, leva 515 ms no mesmo percurso, cerca de 39 vezes mais. O SNR total é de apenas 0,8 dB.",
   },
   45: {
     titulo: "Meio do caminho até o zênite",
@@ -20,8 +22,10 @@ const MODOS = {
     perdaDesc: [171.52, 205.49],
     snr: [35.04, 1.07],
     capacidade: [419.0, 42.8],
-    leitura:
-      "A 45° o caminho do LEO encurta para 749 km e o atraso de ida e volta cai para 10 ms. O SNR sobe para 35 dB e a capacidade teórica passa de 390 para 419 Mbit/s. No GEO a distância quase não muda, de 38.609 para 37.411 km, e o SNR continua em torno de 1 dB. Subir o satélite no céu ajuda muito o LEO e pouco o GEO.",
+    contexto:
+      "A 45° o satélite está a meio caminho do zênite. Subir no céu ajuda muito o LEO e pouco o GEO.",
+    leo: "O caminho encurta para 749 km e o atraso de ida e volta cai para 10 ms. O SNR sobe para 35 dB e a capacidade teórica passa de 390 para 419 Mbit/s.",
+    geo: "A distância quase não muda, de 38.609 para 37.411 km, e o SNR continua em torno de 1 dB.",
   },
   60: {
     titulo: "Satélite alto no céu",
@@ -32,8 +36,10 @@ const MODOS = {
     perdaDesc: [169.98, 205.28],
     snr: [36.59, 1.28],
     capacidade: [437.5, 44.2],
-    leitura:
-      "A 60° está o melhor enlace dos três. O LEO fica a 627 km, com ida e volta de 8,4 ms, SNR de 36,6 dB e capacidade de 438 Mbit/s. O GEO ainda exige 487 ms de ida e volta, e o SNR só chega a 1,3 dB. De 30° para 60° o LEO ganha 4 dB de SNR; o GEO ganha menos de 0,5 dB.",
+    contexto:
+      "A 60° está o melhor enlace dos três. De 30° para cá, o LEO ganha 4 dB de SNR; o GEO ganha menos de 0,5 dB.",
+    leo: "Fica a 627 km, com ida e volta de 8,4 ms, SNR de 36,6 dB e capacidade de 438 Mbit/s.",
+    geo: "Ainda exige 487 ms de ida e volta, e o SNR só chega a 1,3 dB.",
   },
 };
 
@@ -86,22 +92,16 @@ function par(rotulo, valores, casas, unidade) {
 
 function desenharModo() {
   const m = MODOS[estado.elev];
-  const botoes = [30, 45, 60].map((elev) => `
-    <button type="button" class="ceu-btn" data-acao="elev" data-elev="${elev}" aria-pressed="${elev === estado.elev}">
-      ${ceu(elev)}
-      <span><strong>${elev}°</strong><span>${MODOS[elev].titulo}</span></span>
-    </button>`).join("");
-
   const figuras = FIGURAS.map(([arquivo, titulo, texto]) => `
     <button type="button" class="figura" data-acao="ampliar"
       data-src="../figuras/${estado.elev}graus/${arquivo}" data-legenda="${titulo}. ${texto}">
       <img src="../figuras/${estado.elev}graus/${arquivo}" alt="${titulo} a ${estado.elev} graus">
-      <span><strong>${titulo}</strong>${texto}</span>
+      <span class="zoom">Ampliar</span>
+      <span class="legenda"><strong>${titulo}</strong>${texto}</span>
     </button>`).join("");
 
   tela.innerHTML = `
-    <p class="intro">Escolha a elevação para ver os números da simulação e as figuras correspondentes. Elevação é o ângulo do satélite acima do horizonte: quanto mais alto, mais curto o caminho.</p>
-    <div class="modos">${botoes}</div>
+    <p class="intro">Elevação de ${estado.elev}°: o ângulo do satélite acima do horizonte. Quanto mais alto, mais curto o caminho até a estação. Troque o modo pelo menu.</p>
     <section class="metricas">
       ${par("Distância", m.distancia, 0, "km")}
       ${par("Ida e volta", m.rtt, 2, "ms")}
@@ -110,7 +110,12 @@ function desenharModo() {
     </section>
     <section class="leitura">
       <h2>${estado.elev}° · ${m.titulo}</h2>
-      <p>${m.leitura} A capacidade teórica fica em ${fmt(m.capacidade[0], 1)} Mbit/s no LEO e ${fmt(m.capacidade[1], 1)} Mbit/s no GEO. O Doppler máximo na descida continua ±${fmt(FIXO.dopplerDesc, 1)} kHz, e a passagem do LEO dura ${fmt(FIXO.passagem, 1)} min.</p>
+      <p>${m.contexto}</p>
+      <div class="leitura-grade">
+        <p><strong class="cor-leo">LEO.</strong> ${m.leo}</p>
+        <p><strong class="cor-geo">GEO.</strong> ${m.geo}</p>
+      </div>
+      <p class="leitura-nota">A capacidade teórica fica em ${fmt(m.capacidade[0], 1)} Mbit/s no LEO e ${fmt(m.capacidade[1], 1)} Mbit/s no GEO. O Doppler máximo na descida continua ±${fmt(FIXO.dopplerDesc, 1)} kHz, e a passagem do LEO dura ${fmt(FIXO.passagem, 1)} min.</p>
     </section>
     <div class="galeria">${figuras}</div>
     <p class="rodape">Figuras em figuras/${estado.elev}graus/. Os mesmos equipamentos são usados nas duas órbitas, então a diferença entre LEO e GEO vem da distância.</p>`;
@@ -136,7 +141,7 @@ function desenharComparar() {
   tela.innerHTML = `
     <p class="intro">Os três modos usam o mesmo enlace. O que muda é a elevação das estações. No LEO, subir de 30° para 60° encurta bastante o caminho. No GEO, o satélite já está tão longe que o mesmo giro quase não altera o enlace.</p>
     <div class="modos">
-      ${[30, 45, 60].map((e) => `<div class="ceu-btn" style="cursor:default">${ceu(e)}<span><strong>${e}°</strong><span>LEO a ${fmt(MODOS[e].distancia[0], 0)} km</span></span></div>`).join("")}
+      ${[30, 45, 60].map((e) => `<div class="ceu-btn ceu-estatico">${ceu(e)}<span class="ceu-txt"><strong>${e}°</strong><span>LEO a ${fmt(MODOS[e].distancia[0], 0)} km</span></span></div>`).join("")}
     </div>
     <h2 class="secao"><span class="cor-leo">LEO</span> em cima, <span class="cor-geo">GEO</span> embaixo</h2>
     <div class="tabela-wrap">
@@ -186,10 +191,16 @@ function desenharComparar() {
 }
 
 function desenhar() {
-  for (const [id, ativo] of [["#aba-modo", estado.tela === "modo"], ["#aba-comparar", estado.tela === "comparar"]]) {
-    const aba = document.querySelector(id);
-    if (ativo) aba.setAttribute("aria-current", "page");
-    else aba.removeAttribute("aria-current");
+  const atual = {
+    "#item-30": estado.tela === "modo" && estado.elev === 30,
+    "#item-45": estado.tela === "modo" && estado.elev === 45,
+    "#item-60": estado.tela === "modo" && estado.elev === 60,
+    "#aba-comparar": estado.tela === "comparar",
+  };
+  for (const [id, ativo] of Object.entries(atual)) {
+    const item = document.querySelector(id);
+    if (ativo) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
   }
   if (estado.tela === "comparar") desenharComparar();
   else desenharModo();

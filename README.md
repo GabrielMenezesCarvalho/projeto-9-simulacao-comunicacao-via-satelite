@@ -96,10 +96,21 @@ Python 3 com NumPy, para os cálculos vetorizados, e Matplotlib, para as figuras
 
 No LEO, a distância varia muito com a elevação (de 550 a 1.815 km), e por isso o SNR melhora cerca de 10 dB entre o horizonte e o zênite. No GEO, a variação é pequena (cerca de 1 dB), porque a distância muda apenas 13%.
 
+### Comparação entre 30°, 60° e 90°
+
+| Grandeza | LEO 30° | LEO 60° | LEO 90° | GEO 30° | GEO 60° | GEO 90° |
+|---|---|---|---|---|---|---|
+| SNR total | 32,59 dB | 36,59 dB | 37,72 dB | 0,80 dB | 1,28 dB | 1,46 dB |
+| Capacidade de Shannon | 389,8 Mbit/s | 437,5 Mbit/s | 451,1 Mbit/s | 41,0 Mbit/s | 44,2 Mbit/s | 45,4 Mbit/s |
+| Doppler na elevação, subida | ±282,5 kHz | ±163,1 kHz | 0 | 0 | 0 | 0 |
+| Passagem com elevação ≥ E | 3,8 min | 1,4 min | 0 (só no zênite) | contínua | contínua | contínua |
+
+Subir de 30° para 90° melhora o SNR do LEO em 5,13 dB, contra 0,66 dB no GEO. Em troca, a parte útil da passagem LEO encolhe: 3,8 min acima de 30°, 1,4 min acima de 60°, e 90° só é atingido no instante do zênite. A tabela completa fica em `resultados/tabela_elevacoes_30_60_90graus.csv`.
+
+![Comparação entre elevações](figuras/comparacao_elevacoes.png)
+
 ### Figuras
 
-| | |
-|---|---|
 As figuras abaixo são as de 30°. As de 60° e 90° ficam em `figuras/60graus/` e `figuras/90graus/`, com os mesmos nomes. Cada execução grava na pasta da elevação escolhida e não apaga as outras.
 
 | | |
@@ -130,6 +141,8 @@ pip install -r requirements.txt
 python -m src.main                 # tabela LEO × GEO a 30°, respostas, CSV e figuras
 python -m src.main --elevacao 60   # mesma análise a 60°
 python -m src.main --elevacao 90   # mesma análise a 90°
+python -m src.comparacao_elevacoes # 30°, 60° e 90° lado a lado (Tabela 5 e Figura 7 do artigo)
+python -m src.testes_comparacao    # testes da comparação entre elevações
 ```
 
 Cada módulo também roda sozinho (`python -m src.orbita`, `src.propagacao`, `src.enlace` ou `src.doppler`), gerando apenas as próprias figuras.
@@ -154,9 +167,11 @@ O terminal mostra o link de acesso, `http://127.0.0.1:8765/web/index.html`. Os m
 | `src/enlace.py` | Potência recebida, SNR e capacidade |
 | `src/doppler.py` | Elevação e Doppler × tempo numa passagem LEO |
 | `src/testes_doppler.py` | Testes do módulo Doppler |
+| `src/comparacao_elevacoes.py` | Comparação LEO × GEO entre 30°, 60° e 90° (Tabela 5 e Figura 7 do artigo) |
+| `src/testes_comparacao.py` | Testes da comparação entre elevações |
 | `src/main.py` | Integração, tabela LEO × GEO e geração das figuras |
 | `src/graficos.py` | Padrão visual das figuras |
 | `web/` | Site para ver 30°, 60° e 90°, comparar os três e variar a elevação de 10° a 90° |
-| `figuras/` | Figuras por elevação (`30graus/`, `60graus/`, `90graus/`) |
-| `resultados/` | Tabela LEO × GEO em CSV |
+| `figuras/` | Figuras por elevação (`30graus/`, `60graus/`, `90graus/`) e `comparacao_elevacoes.png` |
+| `resultados/` | Tabelas LEO × GEO em CSV, por elevação e na comparação entre elevações |
 | `artigo/` | Artigo científico |

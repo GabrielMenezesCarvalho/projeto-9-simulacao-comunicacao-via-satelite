@@ -1,8 +1,8 @@
-"""Comparação do enlace LEO × GEO nas elevações de 30°, 45° e 60° (Tabela 5 e Figura 7).
+"""Comparação do enlace LEO × GEO nas elevações de 30°, 60° e 90° (Tabela 5 e Figura 7).
 
 Uso, na raiz do repositório:
     python -m src.comparacao_elevacoes
-    python -m src.comparacao_elevacoes --elevacoes 30 45 60 75
+    python -m src.comparacao_elevacoes --elevacoes 30 45 60 90
     python -m src.comparacao_elevacoes --sem-figuras
 """
 
@@ -10,53 +10,29 @@ import argparse
 import csv
 from pathlib import Path
 
-import matplotlib
+import numpy as np
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+from . import doppler, enlace, orbita
+from .config import ALTITUDES_M, DESCIDA, SUBIDA
+from .graficos import COR_GRADE, CORES, TAMANHO, salvar
+from .main import PASTA_FIGURAS, PASTA_RESULTADOS, RAIZ, _formatar
 
-from . import enlace, orbita  # noqa: E402
-from .config import (  # noqa: E402
-    ALTITUDES_M,
-    DESCIDA,
-    MU_TERRA_M3_S2,
-    RAIO_TERRA_M,
-    SUBIDA,
-    VELOCIDADE_LUZ_M_S,
-)
-from .main import PASTA_FIGURAS, PASTA_RESULTADOS, RAIZ, _formatar  # noqa: E402
-
-ELEVACOES_COMPARADAS = (30, 45, 60)
-COR_LEO, COR_GEO, COR_GRADE = "#0068a0", "#a04419", "#d8dee6"
-
-
-def angulo_central(h, elev_graus):
-    """Ângulo no centro da Terra entre a estação e o satélite visto com elevação elev_graus."""
-    e = np.radians(elev_graus)
-    return np.arccos(RAIO_TERRA_M * np.cos(e) / (RAIO_TERRA_M + h)) - e
-
-
-def velocidade_angular(h):
-    """Velocidade angular de uma órbita circular (Terra sem rotação), em rad/s."""
-    return np.sqrt(MU_TERRA_M3_S2 / (RAIO_TERRA_M + h) ** 3)
+ELEVACOES_COMPARADAS = (30, 60, 90)
 
 
 def doppler_na_elevacao(h, elev_graus, frequencia_hz):
     """|Δf| no instante em que o satélite cruza elev_graus numa passagem pelo zênite.
 
-    Usa dd/dt = R·r·sen(θ)·ω / d, com θ o ângulo central e d a distância.
+    A passagem simulada por doppler.passagem começa e termina exatamente na
+    elevação mínima pedida, que é onde o desvio é máximo.
     """
-    r = RAIO_TERRA_M + h
-    theta = angulo_central(h, elev_graus)
-    d = enlace.orcamento(h, elev_graus)["distancia"]
-    taxa = RAIO_TERRA_M * r * np.sin(theta) * velocidade_angular(h) / d
-    return frequencia_hz / VELOCIDADE_LUZ_M_S * taxa
+    desvio = doppler.passagem(h, frequencia_hz, elev_graus)[3]
+    return float(np.max(np.abs(desvio)))
 
 
 def duracao_acima_de(h, elev_min_graus):
-    """Tempo, em s, em que um satélite em passagem pelo zênite fica com elevação ≥ elev_min_graus."""
-    return 2 * angulo_central(h, elev_min_graus) / velocidade_angular(h)
+    """Tempo, em s, com elevação ≥ elev_min_graus numa passagem pelo zênite (0 em 90°)."""
+    return max(float(doppler.duracao_passagem(h, elev_min_graus)), 0.0)
 
 
 def resultados_elevacao(orbita_nome, elev_graus):
@@ -87,24 +63,26 @@ LINHAS_TABELA = (
 )
 
 
+def _texto_celula(valor, casas, sinal):
+    if not np.isnan(valor) and round(valor, casas) == 0:
+        return "0"
+    return ("±" if sinal else "") + _formatar(valor, casas)
+
+
 def tabela_elevacoes(elevacoes=ELEVACOES_COMPARADAS):
     """Retorna (cabeçalho, linhas formatadas) com uma coluna por órbita e elevação."""
     colunas = [(o, e) for o in ALTITUDES_M for e in elevacoes]
     res = {c: resultados_elevacao(*c) for c in colunas}
     cabecalho = ["Grandeza", "Unidade", *(f"{o} {e:g}°" for o, e in colunas)]
-    linhas = []
-    for texto, unidade, chave, divisor, casas, sinal in LINHAS_TABELA:
-        valores = []
-        for c in colunas:
-            v = float(res[c][chave]) / divisor
-            txt = _formatar(v, casas)
-            if sinal and v > 0:
-                txt = "±" + txt
-            elif sinal:
-                txt = "0"
-            valores.append(txt)
-        linhas.append([texto, unidade, *valores])
+    linhas = [
+        [texto, unidade, *(_texto_celula(float(res[c][chave]) / divisor, casas, sinal) for c in colunas)]
+        for texto, unidade, chave, divisor, casas, sinal in LINHAS_TABELA
+    ]
     return cabecalho, linhas
+
+
+def _sufixo(elevacoes):
+    return "_".join(f"{e:g}" for e in elevacoes)
 
 
 def imprimir_tabela(cabecalho, linhas):
@@ -118,8 +96,7 @@ def imprimir_tabela(cabecalho, linhas):
 def salvar_csv(cabecalho, linhas, elevacoes, destino=PASTA_RESULTADOS):
     destino = Path(destino)
     destino.mkdir(parents=True, exist_ok=True)
-    sufixo = "_".join(f"{e:g}" for e in elevacoes)
-    caminho = destino / f"tabela_elevacoes_{sufixo}graus.csv"
+    caminho = destino / f"tabela_elevacoes_{_sufixo(elevacoes)}graus.csv"
     with open(caminho, "w", newline="", encoding="utf-8-sig") as arquivo:
         escritor = csv.writer(arquivo, delimiter=";")
         escritor.writerow(cabecalho)
@@ -127,57 +104,67 @@ def salvar_csv(cabecalho, linhas, elevacoes, destino=PASTA_RESULTADOS):
     return caminho
 
 
+def titulo_figura(elevacoes):
+    rotulos = [f"{e:g}°" for e in elevacoes]
+    if len(rotulos) == 1:
+        return f"Comparação na elevação de {rotulos[0]}"
+    return f"Comparação entre as elevações de {', '.join(rotulos[:-1])} e {rotulos[-1]}"
+
+
+def nome_figura(elevacoes):
+    if tuple(elevacoes) == ELEVACOES_COMPARADAS:
+        return "comparacao_elevacoes.png"
+    return f"comparacao_elevacoes_{_sufixo(elevacoes)}graus.png"
+
+
 def gerar_figura(elevacoes=ELEVACOES_COMPARADAS, destino=PASTA_FIGURAS):
     """Figura 7: (a) capacidade de Shannon por elevação; (b) duração da passagem LEO acima dela."""
+    import matplotlib.pyplot as plt
+
     cap = {o: [enlace.orcamento(ALTITUDES_M[o], e)["cap_total"] / 1e6 for e in elevacoes] for o in ALTITUDES_M}
     dur = [duracao_acima_de(ALTITUDES_M["LEO"], e) / 60 for e in elevacoes]
 
-    plt.rcParams.update({"font.size": 11, "font.family": "DejaVu Sans"})
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.2, 4.5), dpi=180, gridspec_kw={"width_ratios": [1.35, 1]})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=TAMANHO, layout="constrained",
+                                 gridspec_kw={"width_ratios": [1.35, 1]})
     x, w = np.arange(len(elevacoes)), 0.36
     topo_cap = 1.15 * max(max(v) for v in cap.values())
-    for desloc, nome, cor in ((-w / 2, "LEO", COR_LEO), (w / 2, "GEO", COR_GEO)):
-        barras = a1.bar(x + desloc, cap[nome], w, color=cor, label=nome, zorder=3)
+    for desloc, nome in ((-w / 2, "LEO"), (w / 2, "GEO")):
+        barras = a1.bar(x + desloc, cap[nome], w, color=CORES[nome], label=nome, zorder=3)
         for b, v in zip(barras, cap[nome]):
             a1.text(b.get_x() + b.get_width() / 2, v + topo_cap * 0.015, _formatar(v, 1),
-                    ha="center", va="bottom", fontsize=9.5)
+                    ha="center", va="bottom", fontsize=9)
     a1.set_xticks(x, [f"{e:g}°" for e in elevacoes])
     a1.set(ylabel="Capacidade máxima (Mbit/s)", xlabel="Elevação", ylim=(0, topo_cap))
     a1.legend(frameon=False, loc="upper left", ncol=2)
-    a1.set_title("(a) Capacidade de Shannon", loc="left", fontsize=11)
+    a1.set_title("(a) Capacidade de Shannon", loc="left", fontsize="medium")
 
-    barras = a2.bar(x, dur, 0.55, color=COR_LEO, zorder=3)
+    topo_dur = 1.2 * max(max(dur), 0.1)
+    barras = a2.bar(x, dur, 0.55, color=CORES["LEO"], zorder=3)
     for b, v in zip(barras, dur):
-        a2.text(b.get_x() + b.get_width() / 2, v + max(dur) * 0.02, _formatar(v, 1),
-                ha="center", va="bottom", fontsize=9.5)
+        rotulo = _formatar(v, 1) if round(v, 1) > 0 else "0\n(só no zênite)"
+        a2.text(b.get_x() + b.get_width() / 2, v + topo_dur * 0.02, rotulo,
+                ha="center", va="bottom", fontsize=9)
     a2.set_xticks(x, [f"≥ {e:g}°" for e in elevacoes])
-    a2.set(ylabel="Duração (min)", xlabel="Elevação mínima", ylim=(0, 1.2 * max(dur)))
-    a2.set_title("(b) Passagem LEO acima da elevação", loc="left", fontsize=11)
+    a2.set(ylabel="Duração (min)", xlabel="Elevação mínima", ylim=(0, topo_dur))
+    a2.set_title("(b) Passagem LEO acima da elevação", loc="left", fontsize="medium")
 
     for a in (a1, a2):
-        a.grid(axis="y", color=COR_GRADE, zorder=0)
+        a.grid(axis="y", color=COR_GRADE)
+        a.set_axisbelow(True)
         a.spines[["top", "right"]].set_visible(False)
-    rotulo = ", ".join(f"{e:g}°" for e in elevacoes[:-1]) + f" e {elevacoes[-1]:g}°"
-    fig.suptitle(f"Comparação entre as elevações de {rotulo}", x=0.01, ha="left", fontweight="bold", fontsize=13)
-    fig.tight_layout()
-
-    destino = Path(destino)
-    destino.mkdir(parents=True, exist_ok=True)
-    caminho = destino / "comparacao_elevacoes.png"
-    fig.savefig(caminho)
-    plt.close(fig)
-    return caminho
+    fig.suptitle(titulo_figura(elevacoes), x=0.01, ha="left", fontweight="bold")
+    return salvar(fig, destino, nome_figura(elevacoes))
 
 
 def main(argumentos=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--elevacoes", type=float, nargs="+", default=list(ELEVACOES_COMPARADAS),
-                        help="elevações a comparar, em graus (padrão: 30 45 60)")
+                        help="elevações a comparar, em graus (padrão: 30 60 90)")
     parser.add_argument("--sem-figuras", action="store_true", help="não gera o PNG")
     args = parser.parse_args(argumentos)
     if not all(0 < e <= 90 for e in args.elevacoes):
         parser.error("as elevações devem estar entre 0 e 90 graus")
-    elevacoes = sorted(args.elevacoes)
+    elevacoes = tuple(sorted(int(e) if float(e).is_integer() else e for e in args.elevacoes))
 
     cabecalho, linhas = tabela_elevacoes(elevacoes)
     imprimir_tabela(cabecalho, linhas)
